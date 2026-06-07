@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tambah Absensi - Admin</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0;
+      width: 240px;
+      height: 100vh;
+      background: #0f172a;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+    }
+    .sidebar-brand {
+      padding: 24px 20px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .sidebar-brand h4 { margin: 0; font-size: 1rem; font-weight: 700; color: #fff; }
+    .sidebar-brand span { font-size: 0.72rem; color: #94a3b8; }
+    .sidebar-nav { padding: 16px 12px; flex: 1; }
+    .nav-label {
+      font-size: 0.65rem; font-weight: 700;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: #475569; padding: 8px 8px 4px;
+    }
+    .nav-item-link {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px; border-radius: 8px;
+      color: #94a3b8; text-decoration: none;
+      font-size: 0.875rem; font-weight: 500;
+      transition: all 0.15s; margin-bottom: 2px;
+    }
+    .nav-item-link:hover, .nav-item-link.active {
+      background: rgba(255,255,255,0.08); color: #fff; text-decoration: none;
+    }
+    .nav-item-link.active { background: var(--primary); color: #fff; }
+    .nav-item-link i { width: 16px; text-align: center; }
+
+    /* MAIN */
+    .main-content { margin-left: 240px; min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* TOPBAR */
+    .topbar {
+      background: var(--card); border-bottom: 1px solid var(--border);
+      padding: 0 28px; height: 60px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .topbar-title { font-weight: 700; font-size: 1rem; color: var(--text); }
+    .topbar-user { display: flex; align-items: center; gap: 10px; font-size: 0.875rem; color: var(--muted); }
+    .avatar {
+      width: 34px; height: 34px; background: var(--primary); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 700; font-size: 0.8rem;
+    }
+
+    /* PAGE BODY */
+    .page-body { padding: 28px; flex: 1; }
+
+    /* FORM CARD */
+    .form-card {
+      background: var(--card); border-radius: 12px;
+      border: 1px solid var(--border); overflow: hidden;
+      max-width: 700px;
+    }
+    .form-card-header {
+      padding: 18px 24px; border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+    .form-card-header h5 { margin: 0; font-size: 0.95rem; font-weight: 700; }
+    .form-card-body { padding: 24px; }
+
+    .form-label { font-weight: 600; font-size: 0.82rem; color: var(--muted); letter-spacing: 0.3px; }
+    .form-control {
+      border-radius: 8px; font-size: 0.875rem;
+      border: 1.5px solid var(--border);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+    }
+    .form-control.is-invalid { border-color: var(--danger); }
+    .invalid-feedback { font-size: 0.78rem; }
+
+    .input-group-text {
+      background: #f8fafc; border-radius: 8px 0 0 8px;
+      border: 1.5px solid var(--border); border-right: none;
+      color: var(--muted);
+    }
+    .input-group .form-control { border-radius: 0 8px 8px 0; }
+
+    .gender-group { display: flex; gap: 12px; }
+    .gender-option {
+      flex: 1; border: 1.5px solid var(--border);
+      border-radius: 10px; padding: 14px;
+      display: flex; align-items: center; gap: 10px;
+      cursor: pointer; transition: all 0.15s;
+      font-size: 0.875rem; font-weight: 500;
+    }
+    .gender-option:hover { border-color: var(--primary); background: #eff6ff; }
+    .gender-option input[type="radio"] { display: none; }
+    .gender-option.selected { border-color: var(--primary); background: #eff6ff; color: var(--primary); }
+    .gender-option .gender-icon {
+      width: 36px; height: 36px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+    .gender-option.laki .gender-icon { background: #dbeafe; color: #1d4ed8; }
+    .gender-option.perempuan .gender-icon { background: #fce7f3; color: #be185d; }
+
+    .divider {
+      border: none; border-top: 1px solid var(--border);
+      margin: 20px 0;
+    }
+
+    .section-title {
+      font-size: 0.75rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 1px;
+      color: var(--muted); margin-bottom: 16px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-title::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+
+    .btn-primary {
+      background: var(--primary); border-color: var(--primary);
+      border-radius: 8px; font-weight: 600; font-size: 0.875rem;
+      padding: 10px 24px;
+    }
+    .btn-primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+    .btn-light { border-radius: 8px; font-weight: 600; font-size: 0.875rem; border: 1.5px solid var(--border); }
+
+    .breadcrumb {
+      background: transparent; padding: 0; margin-bottom: 20px;
+      font-size: 0.82rem;
+    }
+    .breadcrumb-item a { color: var(--primary); text-decoration: none; }
+    .breadcrumb-item.active { color: var(--muted); }
+    .breadcrumb-item + .breadcrumb-item::before { color: var(--muted); }
+
+    .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; }
+    .toast-notif {
+      background: #0f172a; color: #fff; padding: 12px 18px;
+      border-radius: 10px; font-size: 0.875rem; font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      display: flex; align-items: center; gap: 10px;
+      animation: slideIn 0.3s ease;
+    }
+    @keyframes slideIn {
+      from { transform: translateX(60px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .toast-notif.success i { color: #4ade80; }
+    .toast-notif.error i { color: #f87171; }
+
+    .success-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.4); z-index: 9999;
+      align-items: center; justify-content: center;
+    }
+    .success-overlay.show { display: flex; }
+    .success-box {
+      background: #fff; border-radius: 16px;
+      padding: 40px; text-align: center; max-width: 320px;
+      animation: popIn 0.3s ease;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.85); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .success-icon {
+      width: 64px; height: 64px; background: #dcfce7;
+      border-radius: 50%; display: flex;
+      align-items: center; justify-content: center;
+      font-size: 1.8rem; color: var(--success);
+      margin: 0 auto 16px;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .main-content { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-brand">
+    <h4><i class="fas fa-clipboard-check mr-2"></i>AbsensiApp</h4>
+    <span>Admin Panel</span>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-label">Menu</div>
+    <a href="index.html" class="nav-item-link">
+      <i class="fas fa-th-large"></i> Dashboard
+    </a>
+    <a href="tambah.html" class="nav-item-link active">
+      <i class="fas fa-plus-circle"></i> Tambah Absensi
+    </a>
+    <div class="nav-label mt-3">Laporan</div>
+    <a href="#" class="nav-item-link">
+      <i class="fas fa-users"></i> Data Karyawan
+    </a>
+  </nav>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+  <div class="topbar">
+    <span class="topbar-title">Tambah Absensi</span>
+    <div class="topbar-user">
+      <div class="avatar">A</div>
+      <span>Admin</span>
+    </div>
+  </div>
+
+  <div class="page-body">
+    <!-- BREADCRUMB -->
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="index.html"><i class="fas fa-home mr-1"></i>Dashboard</a></li>
+        <li class="breadcrumb-item active">Tambah Absensi</li>
+      </ol>
+    </nav>
+
+    <!-- FORM CARD -->
+    <div class="form-card">
+      <div class="form-card-header">
+        <h5><i class="fas fa-user-plus mr-2 text-primary"></i>Form Input Absensi Karyawan</h5>
+      </div>
+      <div class="form-card-body">
+
+        <!-- Section: Data Diri -->
+        <div class="section-title"><i class="fas fa-id-card mr-1"></i>Data Diri</div>
+
+        <!-- NAMA -->
+        <div class="form-group">
+          <label class="form-label">NAMA LENGKAP <span class="text-danger">*</span></label>
+          <div class="input-group">
+            <div class="input-group-text"><i class="fas fa-user"></i></div>
+            <input type="text" id="nama" class="form-control" placeholder="Masukkan nama lengkap karyawan"/>
+          </div>
+          <div class="invalid-feedback" id="err-nama">Nama tidak boleh kosong.</div>
+        </div>
+
+        <!-- ALAMAT -->
+        <div class="form-group">
+          <label class="form-label">ALAMAT <span class="text-danger">*</span></label>
+          <div class="input-group">
+            <div class="input-group-text" style="border-radius: 8px 0 0 8px; align-items: flex-start; padding-top: 10px;"><i class="fas fa-map-marker-alt"></i></div>
+            <textarea id="alamat" class="form-control" rows="3" placeholder="Masukkan alamat lengkap"></textarea>
+          </div>
+          <div class="invalid-feedback" id="err-alamat">Alamat tidak boleh kosong.</div>
+        </div>
+
+        <!-- JENIS KELAMIN -->
+        <div class="form-group">
+          <label class="form-label">JENIS KELAMIN <span class="text-danger">*</span></label>
+          <div class="gender-group">
+            <label class="gender-option laki" id="opt-laki" onclick="selectGender('Laki-laki')">
+              <input type="radio" name="jk" value="Laki-laki"/>
+              <div class="gender-icon"><i class="fas fa-mars"></i></div>
+              <span>Laki-laki</span>
+            </label>
+            <label class="gender-option perempuan" id="opt-perempuan" onclick="selectGender('Perempuan')">
+              <input type="radio" name="jk" value="Perempuan"/>
+              <div class="gender-icon"><i class="fas fa-venus"></i></div>
+              <span>Perempuan</span>
+            </label>
+          </div>
+          <div class="text-danger" id="err-jk" style="font-size:0.78rem; display:none; margin-top:6px">Pilih jenis kelamin.</div>
+        </div>
+
+        <hr class="divider"/>
+
+        <!-- Section: Waktu Absensi -->
+        <div class="section-title"><i class="fas fa-clock mr-1"></i>Waktu Absensi</div>
+
+        <!-- TANGGAL -->
+        <div class="form-group">
+          <label class="form-label">TANGGAL ABSEN <span class="text-danger">*</span></label>
+          <div class="input-group">
+            <div class="input-group-text"><i class="fas fa-calendar"></i></div>
+            <input type="date" id="tanggal" class="form-control"/>
+          </div>
+          <div class="invalid-feedback" id="err-tanggal">Tanggal tidak boleh kosong.</div>
+        </div>
+
+        <!-- JAM MASUK & KELUAR -->
+        <div class="row">
+          <div class="col-md-6">
+            <div class="form-group">
+              <label class="form-label">JAM MASUK <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <div class="input-group-text"><i class="fas fa-sign-in-alt"></i></div>
+                <input type="time" id="jamMasuk" class="form-control"/>
+              </div>
+              <div class="invalid-feedback" id="err-masuk">Jam masuk wajib diisi.</div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-group">
+              <label class="form-label">JAM KELUAR <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <div class="input-group-text"><i class="fas fa-sign-out-alt"></i></div>
+                <input type="time" id="jamKeluar" class="form-control"/>
+              </div>
+              <div class="invalid-feedback" id="err-keluar">Jam keluar wajib diisi.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BUTTONS -->
+        <hr class="divider"/>
+        <div class="d-flex justify-content-between align-items-center">
+          <a href="index.html" class="btn btn-light"><i class="fas fa-arrow-left mr-1"></i>Kembali</a>
+          <div class="d-flex gap-2" style="gap:10px">
+            <button class="btn btn-light" onclick="resetForm()"><i class="fas fa-redo mr-1"></i>Reset</button>
+            <button class="btn btn-primary" onclick="simpan()"><i class="fas fa-save mr-1"></i>Simpan Absensi</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS OVERLAY -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-box">
+    <div class="success-icon"><i class="fas fa-check"></i></div>
+    <h5 style="font-weight:700; margin-bottom:8px">Berhasil Disimpan!</h5>
+    <p style="color:var(--muted); font-size:0.875rem; margin-bottom:20px">Data absensi karyawan telah berhasil ditambahkan.</p>
+    <div class="d-flex gap-2" style="gap:10px; justify-content:center">
+      <button class="btn btn-light btn-sm" onclick="tambahLagi()">Tambah Lagi</button>
+      <a href="index.html" class="btn btn-primary btn-sm">Lihat Data</a>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  let selectedGender = '';
+
+  // Set default tanggal hari ini
+  document.getElementById('tanggal').value = new Date().toISOString().split('T')[0];
+
+  function selectGender(val) {
+    selectedGender = val;
+    document.getElementById('opt-laki').classList.toggle('selected', val === 'Laki-laki');
+    document.getElementById('opt-perempuan').classList.toggle('selected', val === 'Perempuan');
+    document.getElementById('err-jk').style.display = 'none';
+  }
+
+  function validate() {
+    let valid = true;
+
+    const fields = [
+      { id: 'nama', err: 'err-nama' },
+      { id: 'alamat', err: 'err-alamat' },
+      { id: 'tanggal', err: 'err-tanggal' },
+      { id: 'jamMasuk', err: 'err-masuk' },
+      { id: 'jamKeluar', err: 'err-keluar' },
+    ];
+
+    fields.forEach(({ id, err }) => {
+      const el = document.getElementById(id);
+      const errEl = document.getElementById(err);
+      if (!el.value.trim()) {
+        el.classList.add('is-invalid');
+        errEl.style.display = 'block';
+        valid = false;
+      } else {
+        el.classList.remove('is-invalid');
+        errEl.style.display = 'none';
+      }
+    });
+
+    if (!selectedGender) {
+      document.getElementById('err-jk').style.display = 'block';
+      valid = false;
+    }
+
+    // Validasi jam keluar > jam masuk
+    const masuk = document.getElementById('jamMasuk').value;
+    const keluar = document.getElementById('jamKeluar').value;
+    if (masuk && keluar && keluar <= masuk) {
+      document.getElementById('jamKeluar').classList.add('is-invalid');
+      document.getElementById('err-keluar').textContent = 'Jam keluar harus setelah jam masuk.';
+      document.getElementById('err-keluar').style.display = 'block';
+      valid = false;
+    }
+
+    return valid;
+  }
+
+  function simpan() {
+    if (!validate()) {
+      showToast('Lengkapi semua field yang wajib diisi.', 'error');
+      return;
+    }
+
+    const data = {
+      id: 'id_' + Date.now() + '_' + Math.random().toString(36).substr(2,5),
+      nama: document.getElementById('nama').value.trim(),
+      alamat: document.getElementById('alamat').value.trim(),
+      jenisKelamin: selectedGender,
+      tanggal: document.getElementById('tanggal').value,
+      jamMasuk: document.getElementById('jamMasuk').value,
+      jamKeluar: document.getElementById('jamKeluar').value,
+      createdAt: new Date().toISOString(),
+    };
+
+    const existing = JSON.parse(localStorage.getItem('absensi_data') || '[]');
+    existing.push(data);
+    localStorage.setItem('absensi_data', JSON.stringify(existing));
+
+    document.getElementById('successOverlay').classList.add('show');
+    sessionStorage.setItem('flash_message', `Absensi ${data.nama} berhasil ditambahkan!`);
+  }
+
+  function tambahLagi() {
+    document.getElementById('successOverlay').classList.remove('show');
+    resetForm();
+  }
+
+  function resetForm() {
+    ['nama','alamat','tanggal','jamMasuk','jamKeluar'].forEach(id => {
+      const el = document.getElementById(id);
+      el.value = id === 'tanggal' ? new Date().toISOString().split('T')[0] : '';
+      el.classList.remove('is-invalid');
+    });
+    selectedGender = '';
+    document.getElementById('opt-laki').classList.remove('selected');
+    document.getElementById('opt-perempuan').classList.remove('selected');
+    document.getElementById('err-jk').style.display = 'none';
+    document.querySelectorAll('.invalid-feedback').forEach(el => el.style.display = 'none');
+  }
+
+  function showToast(msg, type = 'success') {
+    const container = document.getElementById('toastContainer');
+    const el = document.createElement('div');
+    el.className = `toast-notif ${type}`;
+    el.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i> ${msg}`;
+    container.appendChild(el);
+    setTimeout(() => el.remove(), 3000);
+  }
+
+  // Remove invalid on input
+  document.querySelectorAll('.form-control').forEach(el => {
+    el.addEventListener('input', () => {
+      el.classList.remove('is-invalid');
+    });
+  });
+</script>
+</body>
+</html>
